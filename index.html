@@ -1,361 +1,2035 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hardening Systému – Přehled PowerShell Příkazů</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hardening Systému – Tahák &amp; Příkazy</title>
+  <style>
+    :root {
+      --bg-main: #0f1522;
+      --bg-card: #161e2e;
+      --bg-input: #111827;
+      --bg-code: #0a0f1a;
+      --border-subtle: #232f46;
+      --border-hover: #38496b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-blue-dark: #0284c7;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.55;
+      padding-bottom: 64px;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* HERO */
+    .hero {
+      margin-bottom: 24px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .badge-top {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    /* TOP MODE SWITCH */
+    .mode-switch {
+      display: flex;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn:hover {
+      color: #fff;
+    }
+
+    .mode-btn.active {
+      background: var(--accent-blue);
+      color: #08101e;
+    }
+
+    /* SEARCH BAR */
+    .search-wrap {
+      position: relative;
+      max-width: 530px;
+      margin-bottom: 18px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    #search-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 11px 14px 11px 38px;
+      color: var(--text-main);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    #search-input::placeholder {
+      color: #64748b;
+    }
+
+    #search-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    /* FILTER PILLS */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .filter-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--border-hover);
+      color: #fff;
+    }
+
+    .filter-pill.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #08101e;
+      font-weight: 700;
+    }
+
+    .counter-text {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* CARDS GRID */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .card:hover {
+      border-color: var(--border-hover);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .cat-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+
+    .cat-lsass {
+      background: rgba(244, 63, 94, 0.14);
+      color: #fb7185;
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    .cat-net {
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .cat-uac {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .cat-clm {
+      background: rgba(168, 85, 247, 0.14);
+      color: #c084fc;
+      border-color: rgba(168, 85, 247, 0.35);
+    }
+
+    .cat-defender {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .cat-usb {
+      background: rgba(99, 102, 241, 0.14);
+      color: #a5b4fc;
+      border-color: rgba(99, 102, 241, 0.35);
+    }
+
+    .copy-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .copy-btn:hover {
+      background: #283548;
+      color: #fff;
+    }
+
+    .copy-btn.copied {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #4ade80;
+    }
+
+    .card h3 {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .card-desc code,
+    .theory-card code,
+    .table-card code,
+    .check-item code,
+    .section-header code,
+    .card-tip code {
+      background: #0b111e;
+      border: 1px solid #263248;
+      color: #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .code-box {
+      background: var(--bg-code);
+      border: 1px solid #1e293b;
+      border-radius: 9px;
+      padding: 13px 14px;
+      overflow-x: auto;
+    }
+
+    .code-box pre {
+      margin: 0;
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 12.5px;
+      color: #e2e8f0;
+      white-space: pre;
+      line-height: 1.5;
+    }
+
+    .code-box::-webkit-scrollbar {
+      height: 9px;
+    }
+    .code-box::-webkit-scrollbar-track {
+      background: #111827;
+      border-radius: 0 0 8px 8px;
+    }
+    .code-box::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 4px;
+    }
+    .code-box::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    .card-tip {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #7dd3fc;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    /* EXTRA THEORY SECTION */
+    .extra-section {
+      margin-top: 44px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .section-header {
+      margin-bottom: 20px;
+    }
+
+    .section-header h2 {
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .theory-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .theory-card,
+    .table-card,
+    .checklist-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .theory-card h3,
+    .table-card h3,
+    .checklist-card h3 {
+      font-size: 15.5px;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .theory-card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .theory-card li strong {
+      color: #e2e8f0;
+    }
+
+    .tables-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .tables-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    td.good { color: #4ade80; font-weight: 600; }
+    td.warn { color: #fbbf24; }
+    td.bad { color: #fb7185; }
+
+    .table-note {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* CHECKLIST */
+    .checklist-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .checklist-head p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .checklist-progress {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-blue);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .checklist-items {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .checklist-items {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .check-item input {
+      margin-top: 4px;
+      accent-color: var(--accent-blue);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* ===================== TEST VIEW STYLES ===================== */
+    .test-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .subtab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .subtab-btn:hover {
+      color: #fff;
+      border-color: var(--border-hover);
+    }
+
+    .subtab-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    /* QUIZ */
+    .quiz-box {
+      max-width: 820px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 26px;
+    }
+
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-blue);
+      transition: width 0.25s ease;
+    }
+
+    .quiz-question {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      color: #fff;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      text-align: left;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent-blue);
+      background: #172033;
+    }
+
+    .option-btn.correct {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: var(--green);
+      color: #86efac;
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
+
+    .quiz-explain {
+      margin-top: 16px;
+      padding: 13px 15px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 13.5px;
+      color: #bae6fd;
+    }
+
+    .quiz-footer {
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #08101e;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: #7dd3fc;
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #29364a;
+    }
+
+    /* FILL-IN COMMANDS */
+    .fill-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .fill-header p {
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .fill-score {
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .fill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .fill-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .fill-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .fill-card h4 {
+      font-size: 15px;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .fill-snippet {
+      background: var(--bg-code);
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    .fill-blank {
+      color: var(--accent-blue);
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.15);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .fill-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .fill-input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .fill-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .fill-feedback {
+      margin-top: 8px;
+      font-size: 12.5px;
+    }
+
+    /* FLASHCARDS */
+    .flash-wrap {
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    .flash-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .flashcard {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      min-height: 250px;
+      padding: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .flashcard:hover {
+      border-color: var(--accent-blue);
+    }
+
+    .flash-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+    }
+
+    .flash-front h3 {
+      font-size: 20px;
+      margin-bottom: 16px;
+    }
+
+    .flash-hint {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .flash-back #flash-a {
+      font-size: 15.5px;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+
+    .flash-controls {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+  </style>
 </head>
 <body>
-    <header class="header">
-        <div class="container">
-            <div class="header-top">
-                <div>
-                    <span class="badge-header">WINDOWS SERVER & WORKSTATION SECURITY</span>
-                    <h1>Hardening Systému – Tahák &amp; Příkazy</h1>
-                    <p class="subtitle">Kompletní přehled PowerShell konfigurací, registrů a ASR pravidel pro zabezpečení koncových stanic a serverů</p>
-                </div>
-            </div>
-
-            <div class="controls">
-                <div class="search-box">
-                    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
-                    <input type="text" id="searchInput" placeholder="Hledat příkaz, registr, GUID nebo popis (např. LSASS, SMBv1, CLM, 4688)...">
-                </div>
-
-                <div class="filter-buttons" id="filterButtons">
-                    <button class="filter-btn active" data-category="all">Vše (21)</button>
-                    <button class="filter-btn" data-category="lsass">LSASS &amp; Credentials</button>
-                    <button class="filter-btn" data-category="network">Síť &amp; Firewall</button>
-                    <button class="filter-btn" data-category="uac">UAC Hardening</button>
-                    <button class="filter-btn" data-category="powershell">PowerShell CLM</button>
-                    <button class="filter-btn" data-category="defender">Defender &amp; ASR</button>
-                    <button class="filter-btn" data-category="endpoints">USB, Audit &amp; BitLocker</button>
-                </div>
-            </div>
+  <div class="container">
+    <!-- HEADER -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <span class="badge-top">WINDOWS SERVER &amp; WORKSTATION SECURITY</span>
+          <h1>Hardening Systému – Tahák &amp; Příkazy</h1>
+          <p class="subtitle">
+            Kompletní přehled PowerShell konfigurací, registrů a ASR pravidel pro zabezpečení koncových stanic a serverů
+          </p>
         </div>
+        <div class="mode-switch" role="tablist">
+          <button class="mode-btn active" id="tab-cheatsheet" onclick="switchMode('cheatsheet')">
+            📖 Tahák &amp; Příkazy
+          </button>
+          <button class="mode-btn" id="tab-test" onclick="switchMode('test')">
+            🎯 Otestovat se
+          </button>
+          <button class="mode-btn" id="btn-download-ps1" onclick="downloadHardeningScript()">
+            ⬇️ Stáhnout .ps1
+          </button>
+        </div>
+      </div>
     </header>
 
-    <main class="container">
-        <div class="stats-bar">
-            <span id="resultsCount">Zobrazeno 21 z 21 konfigurací</span>
+    <!-- ===================== VIEW 1: CHEAT SHEET ===================== -->
+    <main id="view-cheatsheet">
+      <!-- SEARCH -->
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Hledat příkaz, registr, GUID nebo popis (např. LSASS, SMBv1, CLM, 4688, UAC...)"
+          oninput="renderCards()"
+        />
+      </div>
+
+      <!-- CATEGORY FILTER PILLS -->
+      <div class="filter-bar" id="filter-bar"></div>
+
+      <!-- COUNTER -->
+      <div class="counter-text" id="counter-text">Zobrazeno 21 z 21 konfigurací</div>
+
+      <!-- CARDS GRID -->
+      <div class="cards-grid" id="cards-grid"></div>
+
+      <!-- VIRTUALBOX SCRIPT RUNNER & GUIDE -->
+      <section class="extra-section" id="vbox-guide">
+        <div class="section-header">
+          <h2>🖥️ Jak stáhnout a spustit skript ve VirtualBoxu</h2>
+          <p>
+            Nejdřív si ve VirtualBoxu udělej <strong>Snapshot</strong> (stav VM), protože skript natvrdo vypíná USB úložiště (<code>USBSTOR = 4</code>), zpřísňuje UAC a zamyká PowerShell do CLM.
+          </p>
         </div>
 
-        <div class="cards-grid" id="cardsGrid">
-            <!-- 1. LSASS PPL -->
-            <article class="card" data-category="lsass">
-                <div class="card-header">
-                    <span class="tag tag-lsass">LSASS &amp; Credentials</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Aktivace ochrany LSA jako chráněného procesu (PPL)</h2>
-                <p class="description">Vynutí spuštění procesu <code>lsass.exe</code> v režimu Protected Process Light. Brání injektáži kódu a čtení paměti s hesly běžnými administrátorskými nástroji (např. Mimikatz).</p>
-                <pre><code>New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa" -Name "RunAsPPL" -Value 1 -PropertyType DWORD -Force</code></pre>
-            </article>
+        <div class="cards-grid">
+          <article class="card">
+            <div>
+              <div class="card-top">
+                <span class="cat-badge cat-clm">Krok 1 – Stažení &amp; Admin</span>
+                <button class="copy-btn" onclick="copyText('cd ~\\Downloads\npowershell -ExecutionPolicy Bypass -File .\\Hardening_Lab.ps1', this)">Kopírovat</button>
+              </div>
+              <h3>Spuštění skriptu přes ExecutionPolicy Bypass</h3>
+              <p class="card-desc">
+                Klikni nahoře na <strong>⬇️ Stáhnout .ps1</strong>, soubor ulož do virtuálky (např. do <code>Stažené soubory</code>), otevři <strong>Terminál / PowerShell jako Správce</strong>, přejdi do složky se souborem a spusť:
+              </p>
+            </div>
+            <div>
+              <div class="code-box">
+                <pre>cd ~\Downloads
+powershell -ExecutionPolicy Bypass -File .\Hardening_Lab.ps1</pre>
+              </div>
+              <div class="card-tip">💡 <span>Skript v sobě nemá záměrně chybový test č. 12 a CLM (<code>__PSLockdownPolicy = 4</code>) nastavuje až úplně na konec, aby nezablokoval předchozí příkazy.</span></div>
+            </div>
+          </article>
 
-            <!-- 2. WDigest -->
-            <article class="card" data-category="lsass">
-                <div class="card-header">
-                    <span class="tag tag-lsass">LSASS &amp; Credentials</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Vypnutí ukládání plaintext hesel přes WDigest</h2>
-                <p class="description">Natvrdo zakáže ukládání přihlašovacích údajů v otevřeném textu (plaintext) do operační paměti LSASS u starších autentizačních mechanismů.</p>
-                <pre><code>Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest" -Name "UseLogonCredential" -Value 0 -Force</code></pre>
-            </article>
+          <article class="card">
+            <div>
+              <div class="card-top">
+                <span class="cat-badge cat-lsass">Krok 2 – Restart &amp; Ověření</span>
+                <button class="copy-btn" onclick="copyText('Restart-Computer -Force', this)">Kopírovat</button>
+              </div>
+              <h3>Restart VM a kontrola Constrained Language Mode</h3>
+              <p class="card-desc">
+                Část změn (např. <code>RunAsPPL</code>, <code>SMB1Protocol</code> a <code>__PSLockdownPolicy</code>) vyžaduje restart. Po naběhnutí otevři nový PowerShell a ověř stav:
+              </p>
+            </div>
+            <div>
+              <div class="code-box">
+                <pre>Restart-Computer -Force
 
-            <!-- 3. Credential Guard Check -->
-            <article class="card" data-category="lsass">
-                <div class="card-header">
-                    <span class="tag tag-lsass">LSASS &amp; Credentials</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Ověření stavu VBS a Windows Defender Credential Guard</h2>
-                <p class="description">Zkontroluje, zda systém reálně izoluje přihlašovací údaje v chráněném hypervizoru (proces <code>LSAIso.exe</code>), kam nemá přístup ani účet <code>NT AUTHORITY\SYSTEM</code>.</p>
-                <pre><code>(Get-CimInstance -ClassName Win32_DeviceGuard -Namespace root\Microsoft\DeviceGuard).SecurityServicesRunning</code></pre>
-            </article>
+# Po restartu v novém PowerShellu ověř CLM:
+$ExecutionContext.SessionState.LanguageMode</pre>
+              </div>
+              <div class="card-tip">💡 <span>Výstup musí být <code>ConstrainedLanguage</code>. Pokud chceš otestovat blokaci .NET paměti z bodu 12, spusť <code>[System.Runtime.InteropServices.Marshal]::AllocHGlobal(1024)</code>.</span></div>
+            </div>
+          </article>
+        </div>
+      </section>
 
-            <!-- 4. Disable LLMNR -->
-            <article class="card" data-category="network">
-                <div class="card-header">
-                    <span class="tag tag-network">Síť &amp; Firewall</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Úplné vypnutí protokolu LLMNR přes registr</h2>
-                <p class="description">Zablokuje multicastové dotazy pro překlad jmen v lokální síti, čímž eliminuje MITM útoky a odchytávání NetNTLMv2 hashů (např. nástrojem Responder).</p>
-                <pre><code>New-Item -Path "HKLM:\Software\Policies\Microsoft\Windows NT" -Name "DNSClient" -ErrorAction SilentlyContinue
-New-ItemProperty -Path "HKLM:\Software\Policies\Microsoft\Windows NT\DNSClient" -Name "EnableMulticast" -Value 0 -PropertyType DWORD -Force</code></pre>
-            </article>
-
-            <!-- 5. Disable SMBv1 -->
-            <article class="card" data-category="network">
-                <div class="card-header">
-                    <span class="tag tag-network">Síť &amp; Firewall</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Kompletní odinstalace protokolu SMBv1 z jádra OS</h2>
-                <p class="description">Odstraní zastaralý a nebezpečný protokol SMBv1 z 90. let (známý vektor pro exploit EternalBlue a ransomware WannaCry).</p>
-                <pre><code>Disable-WindowsOptionalFeature -Online -FeatureName "SMB1Protocol" -NoRestart</code></pre>
-            </article>
-
-            <!-- 6. SMB Signing -->
-            <article class="card" data-category="network">
-                <div class="card-header">
-                    <span class="tag tag-network">Síť &amp; Firewall</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Vynucení podepisování SMB komunikace (SMB Signing)</h2>
-                <p class="description">Kryptografická stopka pro SMB Relay útoky na úrovni serveru i klienta. Vyžaduje digitální podpis každého paketu (režie CPU je jen cca 1–2 %).</p>
-                <pre><code>Set-SmbServerConfiguration -RequireSecuritySignature $true -Force
-Set-SmbClientConfiguration -RequireSecuritySignature $true -Force</code></pre>
-            </article>
-
-            <!-- 7. Block Telnet Outbound -->
-            <article class="card" data-category="network">
-                <div class="card-header">
-                    <span class="tag tag-network">Síť &amp; Firewall</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Blokace odchozího nešifrovaného protokolu Telnet</h2>
-                <p class="description">Vytvoří pravidlo v lokálním Windows Defender Firewallu, které zablokuje nešifrovanou odchozí komunikaci na TCP portu 23 a omezí Lateral Movement.</p>
-                <pre><code>New-NetFirewallRule -DisplayName "Blokace Telnet Out" -Direction Outbound -Protocol TCP -RemotePort 23 -Action Block</code></pre>
-            </article>
-
-            <!-- 8. UAC Always Notify -->
-            <article class="card" data-category="uac">
-                <div class="card-header">
-                    <span class="tag tag-uac">UAC Hardening</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Vynucení nejvyšší úrovně UAC (Always Notify)</h2>
-                <p class="description">Přepne UAC do režimu „Vždy upozornit“ na zabezpečené ploše (Secure Desktop). Blokuje bezdotykové UAC Bypass techniky zneužívající auto-elevate binárky a DLL Hijacking.</p>
-                <pre><code>Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" -Name "ConsentPromptBehaviorAdmin" -Value 2 -Force</code></pre>
-            </article>
-
-            <!-- 9. UAC FilterAdministratorToken -->
-            <article class="card" data-category="uac">
-                <div class="card-header">
-                    <span class="tag tag-uac">UAC Hardening</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Vynucení UAC ochrany i pro vestavěný účet Administrator</h2>
-                <p class="description">Aktivuje schvalovací režim UAC i pro výchozí lokální účet <code>Administrator</code>, u kterého Windows ve výchozím nastavení UAC vůbec nevyžadují.</p>
-                <pre><code>Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" -Name "FilterAdministratorToken" -Value 1 -Force</code></pre>
-            </article>
-
-            <!-- 10. PowerShell CLM Enforce -->
-            <article class="card" data-category="powershell">
-                <div class="card-header">
-                    <span class="tag tag-powershell">PowerShell CLM</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Uzamčení PowerShellu do Constrained Language Mode (CLM)</h2>
-                <p class="description">Omezí slovní zásobu PowerShellu – zakáže volání Win32 API, nepovolené .NET třídy a přímou manipulaci s pamětí. Vyřadí 99 % útočných frameworků (PowerSploit, Nishang).</p>
-                <pre><code>[Environment]::SetEnvironmentVariable("__PSLockdownPolicy", "4", "Machine")</code></pre>
-            </article>
-
-            <!-- 11. PowerShell CLM Verify -->
-            <article class="card" data-category="powershell">
-                <div class="card-header">
-                    <span class="tag tag-powershell">PowerShell CLM</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Ověření aktuálního jazykového režimu PowerShellu</h2>
-                <p class="description">Zkontroluje, zda omezení reálně platí. Správně zabezpečený systém musí vrátit hodnotu <code>ConstrainedLanguage</code>.</p>
-                <pre><code>$ExecutionContext.SessionState.LanguageMode</code></pre>
-            </article>
-
-            <!-- 12. PowerShell CLM Test -->
-            <article class="card" data-category="powershell">
-                <div class="card-header">
-                    <span class="tag tag-powershell">PowerShell CLM</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Test technického bloku CLM (alokace paměti přes .NET)</h2>
-                <p class="description">Pokus o přímé zavolání .NET objektu pro práci s nespravovanou pamětí. V režimu CLM musí okamžitě vyhodit fatální chybu.</p>
-                <pre><code>[System.Runtime.InteropServices.Marshal]::AllocHGlobal(1024)</code></pre>
-            </article>
-
-            <!-- 13. Defender Cloud MAPS -->
-            <article class="card" data-category="defender">
-                <div class="card-header">
-                    <span class="tag tag-defender">Defender &amp; ASR</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Vynucení cloudové ochrany (MAPS) a HighPlus blokace</h2>
-                <p class="description">Přepne Defender do agresivní proaktivní ochrany. Neznámou binárku na 10 sekund zmrazí, odešle metadata do cloudu k AI analýze a až poté ji pustí nebo smaže.</p>
-                <pre><code>Set-MpPreference -MAPSReporting Advanced
-Set-MpPreference -SubmitSamplesConsent SendSafeSamples
-Set-MpPreference -CloudBlockLevel HighPlus</code></pre>
-            </article>
-
-            <!-- 14. Defender PUA Protection -->
-            <article class="card" data-category="defender">
-                <div class="card-header">
-                    <span class="tag tag-defender">Defender &amp; ASR</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Tvrdá blokace potenciálně nechtěných aplikací (PUA)</h2>
-                <p class="description">Zapne okamžitou blokaci a smazání pochybných stahovačů, adwaru a nevyžádaného softwaru ještě před jejich spuštěním.</p>
-                <pre><code>Set-MpPreference -PUAProtection Enabled</code></pre>
-            </article>
-
-            <!-- 15. Defender Tamper Protection -->
-            <article class="card" data-category="defender">
-                <div class="card-header">
-                    <span class="tag tag-defender">Defender &amp; ASR</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Aktivace ochrany proti manipulaci (Tamper Protection)</h2>
-                <p class="description">Zamezí útočníkovi (i když získá práva lokálního administrátora) vypnout nebo upravit bezpečnostní funkce Defenderu přes skripty či registr.</p>
-                <pre><code>Set-MpPreference -DisableTamperProtection $false</code></pre>
-            </article>
-
-            <!-- 16. ASR Office Child Processes -->
-            <article class="card" data-category="defender">
-                <div class="card-header">
-                    <span class="tag tag-defender">Defender &amp; ASR</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>ASR: Zákaz vytváření dceřiných procesů aplikacemi Office</h2>
-                <p class="description">Stopka malwaru v makrech (GUID <code>d4f940ab...</code>). Zabrání Wordu nebo Excelu spustit PowerShell či příkazový řádek. (Pro testování použijte <code>AuditMode</code>).</p>
-                <pre><code>Add-MpPreference -AttackSurfaceReductionRules_Ids d4f940ab-401b-4efc-aadc-ad5f3c50688a -AttackSurfaceReductionRules_Actions Enabled</code></pre>
-            </article>
-
-            <!-- 17. ASR LSASS Credential Theft -->
-            <article class="card" data-category="defender">
-                <div class="card-header">
-                    <span class="tag tag-defender">Defender &amp; ASR</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>ASR: Zákaz krádeže přihlašovacích údajů z paměti LSASS</h2>
-                <p class="description">Druhá linie obrany pro LSASS (GUID <code>92e4a711...</code>). Zablokuje jakémukoliv procesu pokus o otevření rukojeti (handle) k paměti LSASS i při obejití PPL.</p>
-                <pre><code>Add-MpPreference -AttackSurfaceReductionRules_Ids 92e4a711-33b0-4c89-b83d-6b81564504b4 -AttackSurfaceReductionRules_Actions Enabled</code></pre>
-            </article>
-
-            <!-- 18. ASR Email Scripts -->
-            <article class="card" data-category="defender">
-                <div class="card-header">
-                    <span class="tag tag-defender">Defender &amp; ASR</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>ASR: Blokace spouštění skriptů z e-mailů (Phishing)</h2>
-                <p class="description">Eliminuje spouštění škodlivých skriptů (<code>.js</code>, <code>.vbs</code>) přímo z e-mailových klientů a webmailu (GUID <code>be9ba2d9...</code>).</p>
-                <pre><code>Add-MpPreference -AttackSurfaceReductionRules_Ids be9ba2d9-53ea-4cdc-84e5-9b1eeee46550 -AttackSurfaceReductionRules_Actions Enabled</code></pre>
-            </article>
-
-            <!-- 19. Disable USB Mass Storage -->
-            <article class="card" data-category="endpoints">
-                <div class="card-header">
-                    <span class="tag tag-endpoints">USB, Audit &amp; BitLocker</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Totální zablokování vyměnitelných USB úložišť (USBSTOR)</h2>
-                <p class="description">Deaktivuje ovladač USB Mass Storage v registru (hodnota <code>Start = 4</code>), čímž zabrání připojení neautorizovaných flash disků a útokům typu Baiting.</p>
-                <pre><code>Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\USBSTOR" -Name "Start" -Value 4 -Force</code></pre>
-            </article>
-
-            <!-- 20. Audit Policy & Command Line -->
-            <article class="card" data-category="endpoints">
-                <div class="card-header">
-                    <span class="tag tag-endpoints">USB, Audit &amp; BitLocker</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Zapnutí auditu přihlášení (4625) a tvorby procesů (4688)</h2>
-                <p class="description">Příprava pro SIEM a forenzní analýzu. Zaznamenává úspěšná i neúspěšná přihlášení a tvorbu nových procesů včetně celých parametrů příkazové řádky.</p>
-                <pre><code>auditpol /set /subcategory:"Logon" /success:enable /failure:enable
-auditpol /set /subcategory:"Process Creation" /success:enable
-Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit" -Name "ProcessCreationIncludeCmdLine_Enabled" -Value 1 -Type DWord -Force</code></pre>
-            </article>
-
-            <!-- 21. BitLocker Status -->
-            <article class="card" data-category="endpoints">
-                <div class="card-header">
-                    <span class="tag tag-endpoints">USB, Audit &amp; BitLocker</span>
-                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
-                </div>
-                <h2>Kontrola stavu šifrování disku (BitLocker + TPM 2.0)</h2>
-                <p class="description">Ověří šifrování Data at Rest. Při fyzické krádeži notebooku chrání důvěrnost dat (Confidentiality) uložením klíče v čipu TPM 2.0.</p>
-                <pre><code>Get-BitLockerVolume | Select-Object MountPoint, VolumeStatus, EncryptionMethod, KeyProtector</code></pre>
-            </article>
+      <!-- THEORY, TABLES & CHECKLIST SECTION -->
+      <section class="extra-section">
+        <div class="section-header">
+          <h2>📚 Teorie, Event ID, Prohlížeč &amp; Mini-Lab k testu</h2>
+          <p>Klíčové pojmy z prezentace, které se často objevují u teoretické části testu.</p>
         </div>
 
-        <div id="emptyState" class="empty-state hidden">
-            <p>Nebyly nalezeny žádné odpovídající příkazy pro zadaný filtr nebo hledaný výraz.</p>
+        <div class="theory-grid">
+          <!-- Principles -->
+          <div class="theory-card">
+            <h3>🛡️ 3 základní principy hardeningu</h3>
+            <ul>
+              <li>
+                <strong>ASR (Attack Surface Reduction):</strong> Smazání nebo deaktivace všeho, co není kriticky nutné (nepoužívané protokoly, porty, účty, binárky).
+              </li>
+              <li>
+                <strong>PoLP (Principle of Least Privilege):</strong> Striktní ořezání práv uživatelů i procesů na absolutní minimum.
+              </li>
+              <li>
+                <strong>Defense in Depth:</strong> Předpoklad, že perimetr byl prolomen. Hardening hostitele brání <em>Lateral Movementu</em>.
+              </li>
+              <li>
+                <strong>LotL (Living off the Land):</strong> Útočník nestahuje malware, ale zneužívá legitimní binárky systému (PowerShell, WMI, certutil).
+              </li>
+            </ul>
+          </div>
+
+          <!-- Event IDs -->
+          <div class="theory-card">
+            <h3>🔎 Kritická Event ID (Event Viewer)</h3>
+            <ul>
+              <li>
+                <code>Event ID 123</code> (DeviceGuard): Ověření, že hypervizor po restartu reálně aktivoval Credential Guard.
+              </li>
+              <li>
+                <code>Event ID 1121</code> (Defender Operational): ASR pravidlo reálně zablokovalo útok (obsahuje cestu i GUID).
+              </li>
+              <li>
+                <code>Event ID 5007</code> (Defender Operational): Změna konfigurace Defenderu (podezřelé, pokud k ní dojde v noci).
+              </li>
+              <li>
+                <code>Event ID 4624 / 4625</code> (Security): Úspěšné / neúspěšné přihlášení uživatele.
+              </li>
+              <li>
+                <code>Event ID 4688</code> (Security): Vytvoření nového procesu (nutno zapnout <code>ProcessCreationIncludeCmdLine_Enabled = 1</code>).
+              </li>
+            </ul>
+          </div>
+
+          <!-- Browser & DNS -->
+          <div class="theory-card">
+            <h3>🌐 Prohlížeč, DoH &amp; BitLocker</h3>
+            <ul>
+              <li>
+                <strong>Prohlížeč:</strong> Zákaz integrovaného správce hesel (ochrana před Info-stealery), <em>Extension Whitelisting</em>, <em>Strict Site Isolation</em> (sandbox pro každou záložku) a omezení JIT.
+              </li>
+              <li>
+                <strong>DoH (DNS over HTTPS):</strong> Šifruje DNS dotazy do HTTPS (TCP 443) místo plaintext UDP 53 → obrana proti DNS Sniffingu a Spoofingu.
+              </li>
+              <li>
+                <strong>BitLocker + TPM 2.0:</strong> Chrání <em>Confidentiality</em> při krádeži zařízení (ztráta <em>Possession</em> dle Parkerian Hexad). Proti krádeži zapnutého/uspaného PC je nutný <strong>TPM + PIN</strong>.
+              </li>
+            </ul>
+          </div>
         </div>
+
+        <!-- Tables -->
+        <div class="tables-grid">
+          <div class="table-card">
+            <h3>🔑 Správa lokálních administrátorů (Lateral Movement / PtH)</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Strategie</th>
+                  <th>Odolnost proti PtH</th>
+                  <th>Náročnost IT</th>
+                  <th>Audit / NIS2</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Identické statické heslo</td>
+                  <td class="bad">Nulová (pád celé sítě)</td>
+                  <td>Minimální</td>
+                  <td class="bad">Kritické porušení</td>
+                </tr>
+                <tr>
+                  <td>Zakázaný lokální admin</td>
+                  <td class="warn">Vysoká</td>
+                  <td>Střední (offline servis)</td>
+                  <td class="warn">Vyhovuje</td>
+                </tr>
+                <tr>
+                  <td><strong>Microsoft LAPS</strong></td>
+                  <td class="good">Maximální (unikátní heslo)</td>
+                  <td>Nízká (automatizováno)</td>
+                  <td class="good">Excelentní (409/2025 Sb.)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-card">
+            <h3>🧱 ASR Pravidla &amp; Jejich GUID</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Pravidlo</th>
+                  <th>GUID</th>
+                  <th>Režim</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Blokovat Office vytvářet dceřiné procesy</td>
+                  <td><code>d4f940ab-401b-4efc-aadc-ad5f3c50688a</code></td>
+                  <td><code>1</code> (Block)</td>
+                </tr>
+                <tr>
+                  <td>Blokovat krádež údajů z paměti LSASS</td>
+                  <td><code>9e6c4e1f-7d60-472f-ba1a-a39ef669e4b2</code></td>
+                  <td><code>1</code> (Block)</td>
+                </tr>
+                <tr>
+                  <td>Blokovat spouštění skriptů z e-mailů (js/vbs)</td>
+                  <td><code>be9ba2d9-53ea-4cdc-84e5-9b1eeee46550</code></td>
+                  <td><code>1</code> (Block)</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="table-note">
+              💡 Před ostrým nasazením (<code>Enabled = 1</code>) vždy testuj v režimu <code>AuditMode = 2</code>, jinak rozbiješ stará makra v účtárně!
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive 20-min Checklist -->
+        <div class="checklist-card">
+          <div class="checklist-head">
+            <div>
+              <h3>🧪 Závěrečný checklist: Mini-lab hardeningu (20 minut)</h3>
+              <p>Odškrtni si kroky při procvičování v labu:</p>
+            </div>
+            <span class="checklist-progress" id="checklist-progress">0 / 4 hotovo</span>
+          </div>
+          <div class="checklist-items">
+            <label class="check-item">
+              <input type="checkbox" onchange="updateChecklist()" />
+              <span>
+                <strong>1. Stav Defenderu:</strong> Ověř přes <code>Get-MpComputerStatus</code> a <code>Get-MpPreference</code>, že běží Real-Time ochrana a <code>PUAProtection = 1</code>.
+              </span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" onchange="updateChecklist()" />
+              <span>
+                <strong>2. Eliminace SMBv1:</strong> Zkontroluj přes <code>Get-WindowsOptionalFeature -Online -FeatureName "SMB1Protocol"</code>, že stav je <code>Disabled</code>.
+              </span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" onchange="updateChecklist()" />
+              <span>
+                <strong>3. UAC na maximum:</strong> Nastav <code>ConsentPromptBehaviorAdmin = 2</code> a <code>FilterAdministratorToken = 1</code> v <code>Policies\System</code>.
+              </span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" onchange="updateChecklist()" />
+              <span>
+                <strong>4. Verifikace v Event Vieweru:</strong> Otevři <code>eventvwr.msc</code> a najdi <code>Event ID 5007</code> (Defender Operational) a <code>Event ID 4624/4625</code> (Security).
+              </span>
+            </label>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <footer class="footer">
-        <div class="container">
-            <p>Studijní přehled Kybernetická bezpečnost – Hardening Windows &amp; PowerShell</p>
+    <!-- ===================== VIEW 2: TEST / PRACTICE ===================== -->
+    <main id="view-test" class="hidden">
+      <div class="test-nav">
+        <button class="subtab-btn active" id="subtab-quiz" onclick="switchTestSubtab('quiz')">
+          📝 Kvíz z prezentace (22 otázek)
+        </button>
+        <button class="subtab-btn" id="subtab-fill" onclick="switchTestSubtab('fill')">
+          ⌨️ Doplňovačka příkazů &amp; registrů (12 úloh)
+        </button>
+        <button class="subtab-btn" id="subtab-flash" onclick="switchTestSubtab('flash')">
+          🃏 Rychlé kartičky (Flashcards)
+        </button>
+      </div>
+
+      <!-- SUBTAB A: QUIZ -->
+      <div id="panel-quiz">
+        <div class="quiz-box" id="quiz-box"></div>
+      </div>
+
+      <!-- SUBTAB B: COMMAND FILL-IN -->
+      <div id="panel-fill" class="hidden">
+        <div class="fill-header">
+          <div>
+            <h3>Doplň chybějící hodnotu registru, klíč nebo parametr PowerShellu</h3>
+            <p>Simulace praktické části testu – napiš přesnou hodnotu a zkontroluj odpověď.</p>
+          </div>
+          <span class="fill-score" id="fill-score">Skóre: 0 / 12</span>
         </div>
-    </footer>
+        <div class="fill-grid" id="fill-grid"></div>
+      </div>
 
-    <script>
-        const searchInput = document.getElementById('searchInput');
-        const filterButtons = document.querySelectorAll('.filter-btn');
-        const cards = document.querySelectorAll('.card');
-        const resultsCount = document.getElementById('resultsCount');
-        const emptyState = document.getElementById('emptyState');
+      <!-- SUBTAB C: FLASHCARDS -->
+      <div id="panel-flash" class="hidden">
+        <div class="flash-wrap">
+          <div class="flash-top">
+            <span id="flash-counter">Kartička 1 / 16</span>
+            <button class="btn-secondary" onclick="shuffleFlashcards()">🔀 Zamíchat</button>
+          </div>
+          <div class="flashcard" id="flashcard" onclick="flipFlashcard()">
+            <div class="flashcard-inner" id="flashcard-inner">
+              <div class="flash-front">
+                <span class="flash-tag" id="flash-cat">Kategorie</span>
+                <h3 id="flash-q">Otázka</h3>
+                <span class="flash-hint">Klikni pro otočení ↻</span>
+              </div>
+              <div class="flash-back">
+                <span class="flash-tag">Odpověď</span>
+                <div id="flash-a">Odpověď</div>
+              </div>
+            </div>
+          </div>
+          <div class="flash-controls">
+            <button class="btn-secondary" onclick="prevFlashcard()">← Předchozí</button>
+            <button class="btn-primary" onclick="flipFlashcard()">Otočit kartičku</button>
+            <button class="btn-secondary" onclick="nextFlashcard()">Další →</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
 
-        let currentCategory = 'all';
+  <script>
+    // ===================== DATA: 21 HARDENING COMMANDS =====================
+    const CONFIGS = [
+      {
+        id: 1,
+        cat: "lsass",
+        catLabel: "LSASS & Credentials",
+        title: "1. Aktivace ochrany LSA jako chráněného procesu (PPL)",
+        desc: "Vynutí spuštění procesu <code>lsass.exe</code> v režimu Protected Process Light. Brání injektáži kódu a čtení paměti s hesly běžnými administrátorskými nástroji (např. Mimikatz).",
+        code: 'New-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa" -Name "RunAsPPL" -Value 1 -PropertyType DWORD -Force',
+        tip: "Vyžaduje restart systému pro aktivaci ochrany jádra."
+      },
+      {
+        id: 2,
+        cat: "lsass",
+        catLabel: "LSASS & Credentials",
+        title: "2. Vypnutí ukládání plaintext hesel přes WDigest",
+        desc: "Natvrdo zakáže ukládání přihlašovacích údajů v otevřeném textu (plaintext) do operační paměti LSASS u starších autentizačních mechanismů.",
+        code: 'Set-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\WDigest" -Name "UseLogonCredential" -Value 0 -Force',
+        tip: "Hodnota 0 = zakázáno (bezpečné). Hodnota 1 = ukládá hesla v plaintextu do RAM."
+      },
+      {
+        id: 3,
+        cat: "lsass",
+        catLabel: "LSASS & Credentials",
+        title: "3. Ověření stavu VBS a Windows Defender Credential Guard",
+        desc: "Zkontroluje, zda systém reálně izoluje přihlašovací údaje v chráněném hypervizoru (proces <code>LSAIso.exe</code>), kam nemá přístup ani účet <code>NT AUTHORITY\\SYSTEM</code>.",
+        code: '(Get-CimInstance -ClassName Win32_DeviceGuard -Namespace root\\Microsoft\\Windows\\DeviceGuard).SecurityServicesRunning',
+        tip: "Musí vrátit 1 (Credential Guard běží). Po restartu ověř v Event Vieweru Event ID 123 (DeviceGuard)."
+      },
+      {
+        id: 4,
+        cat: "net",
+        catLabel: "Síť & Firewall",
+        title: "4. Úplné vypnutí protokolu LLMNR přes registr",
+        desc: "Zablokuje multicastové dotazy pro překlad jmen v lokální síti, čímž eliminuje MITM útoky a odchytávání NetNTLMv2 hashů (např. nástrojem Responder).",
+        code: 'New-Item -Path "HKLM:\\Software\\Policies\\Microsoft\\Windows NT" -Name "DNSClient" -ErrorAction SilentlyContinue\nNew-ItemProperty -Path "HKLM:\\Software\\Policies\\Microsoft\\Windows NT\\DNSClient" -Name "EnableMulticast" -Value 0 -PropertyType DWORD -Force',
+        tip: "Spolu s vypnutím NetBIOS (NBT-NS) zcela oslepí nástroj Responder v síti."
+      },
+      {
+        id: 5,
+        cat: "net",
+        catLabel: "Síť & Firewall",
+        title: "5. Odstranění zranitelného SMBv1 protokolu ze systému",
+        desc: "Kompletně odinstaluje ovladač zastaralého protokolu SMBv1 z jádra systému (hlavní vektor pro EternalBlue / WannaCry).",
+        code: 'Disable-WindowsOptionalFeature -Online -FeatureName "SMB1Protocol" -NoRestart',
+        tip: "Ověření stavu: Get-WindowsOptionalFeature -Online -FeatureName \"SMB1Protocol\" (musí být Disabled)."
+      },
+      {
+        id: 6,
+        cat: "net",
+        catLabel: "Síť & Firewall",
+        title: "6. Vynucení podepisování SMB komunikace (SMB Signing)",
+        desc: "Zapne digitální podepisování každého SMB paketu na straně klienta i serveru – kryptografická stopka proti SMB Relay útokům.",
+        code: 'Set-SmbServerConfiguration -RequireSecuritySignature $true -Force\nSet-SmbClientConfiguration -RequireSecuritySignature $true -Force',
+        tip: "Zátěž CPU stoupne jen o 1–2 %, ale eliminuje jednu z nejčastějších technik lateral movementu."
+      },
+      {
+        id: 7,
+        cat: "net",
+        catLabel: "Síť & Firewall",
+        title: "7. Blokace odchozího nešifrovaného Telnetu (Port 23)",
+        desc: "Vytvoří pravidlo lokálního Windows Defender Firewallu blokující odchozí komunikaci na TCP port 23.",
+        code: 'New-NetFirewallRule -DisplayName "Blokace Telnet Out" -Direction Outbound -Protocol TCP -RemotePort 23 -Action Block',
+        tip: "Lokální firewall brání lateral movementu mezi stanicemi po SMB/RDP/WinRM."
+      },
+      {
+        id: 8,
+        cat: "uac",
+        catLabel: "UAC Hardening",
+        title: "8. UAC na maximum – režim Always Notify (hodnota 2)",
+        desc: "Vynutí ztmavení obrazovky (Secure Desktop) a dotaz na UAC při každé změně, čímž zablokuje bezdotykové UAC Bypass techniky (auto-elevate + DLL Hijacking).",
+        code: 'Set-ItemProperty -Path "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" -Name "ConsentPromptBehaviorAdmin" -Value 2 -Force',
+        tip: "Defaultní hodnota je 5 (upozornit jen při změnách aplikací – zranitelné vůči auto-elevate binárkám)."
+      },
+      {
+        id: 9,
+        cat: "uac",
+        catLabel: "UAC Hardening",
+        title: "9. Vynucení UAC ochrany i pro vestavěný účet Administrator",
+        desc: "Zapne Admin Approval Mode i pro vestavěný účet Administrator (RID 500), u kterého Windows v defaultu UAC schvalování vůbec neřeší.",
+        code: 'Set-ItemProperty -Path "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" -Name "FilterAdministratorToken" -Value 1 -Force',
+        tip: "Bez tohoto klíče běží vestavěný Administrator stále s plným Elevated tokenem."
+      },
+      {
+        id: 10,
+        cat: "clm",
+        catLabel: "PowerShell CLM",
+        title: "10. Zamknutí PowerShellu do Constrained Language Mode",
+        desc: "Nastavením systémové proměnné <code>__PSLockdownPolicy = 4</code> omezí slovní zásobu PowerShellu (zablokuje přímé volání .NET tříd a Win32 API).",
+        code: '[Environment]::SetEnvironmentVariable("__PSLockdownPolicy", "4", "Machine")',
+        tip: "V ostrém provozu vynucuj CLM přes AppLocker nebo WDAC, jinak ho lokální admin přepíše."
+      },
+      {
+        id: 11,
+        cat: "clm",
+        catLabel: "PowerShell CLM",
+        title: "11. Ověření aktuálního jazykového režimu PowerShellu",
+        desc: "Zkontroluje, zda omezení Constrained Language Mode reálně platí v aktuální relaci.",
+        code: '$ExecutionContext.SessionState.LanguageMode',
+        tip: "Bezpečný výstup: ConstrainedLanguage (výchozí nebezpečný je FullLanguage)."
+      },
+      {
+        id: 12,
+        cat: "clm",
+        catLabel: "PowerShell CLM",
+        title: "12. Test technického bloku v CLM (volání .NET paměti)",
+        desc: "Pokus o přímé zavolání nízkoúrovňové .NET metody pro alokaci paměti. V CLM okamžitě vyhodí chybu.",
+        code: '[System.Runtime.InteropServices.Marshal]::AllocHGlobal(1024)',
+        tip: "99 % útočných frameworků (PowerSploit, Nishang) v CLM okamžitě selže."
+      },
+      {
+        id: 13,
+        cat: "defender",
+        catLabel: "Defender & ASR",
+        title: "13. Cloudová ochrana Defenderu (MAPS) na maximum (HighPlus)",
+        desc: "Zapne pokročilou cloudovou telemetrii a blokování neznámých binárek pomocí AI v cloudu Microsoftu (reakce na Zero-Day v řádu sekund).",
+        code: 'Set-MpPreference -MAPSReporting Advanced\nSet-MpPreference -SubmitSamplesConsent SendSafeSamples\nSet-MpPreference -CloudBlockLevel HighPlus',
+        tip: "HighPlus zmrazí neznámý soubor na ~10 s, zanalyzuje metadata v cloudu a pak rozhodne."
+      },
+      {
+        id: 14,
+        cat: "defender",
+        catLabel: "Defender & ASR",
+        title: "14. Tvrdá blokace Potenciálně nechtěných aplikací (PUA)",
+        desc: "Aktivuje blokování adwaru, toolbarů, crypto-minerů a pochybných stahovačů ještě před jejich spuštěním.",
+        code: 'Set-MpPreference -PUAProtection Enabled',
+        tip: "V defaultním nastavení Windows je PUA ochrana vypnutá (0). Enabled nastaví hodnotu 1."
+      },
+      {
+        id: 15,
+        cat: "defender",
+        catLabel: "Defender & ASR",
+        title: "15. Aktivace ochrany proti manipulaci (Tamper Protection)",
+        desc: "Zabrání útočníkovi (i s právy lokálního administrátora) vypnout Windows Defender přes skripty nebo zásah do registru.",
+        code: 'Set-MpPreference -DisableTamperProtection $false',
+        tip: "Pozor na dvojitou negaci: DisableTamperProtection = $false znamená, že ochrana JE ZAPNUTÁ."
+      },
+      {
+        id: 16,
+        cat: "defender",
+        catLabel: "Defender & ASR",
+        title: "16. ASR: Zákaz Office aplikacím vytvářet dceřiné procesy",
+        desc: "Zablokuje makrům ve Wordu/Excelu spustit <code>cmd.exe</code> nebo <code>powershell.exe</code> (hlavní obrana proti phishingovým přílohám).",
+        code: 'Add-MpPreference -AttackSurfaceReductionRules_Ids d4f940ab-401b-4efc-aadc-ad5f3c50688a -AttackSurfaceReductionRules_Actions Enabled',
+        tip: "Enabled = Block (1). Pro testování bez rozbití starých maker použij AuditMode (2)."
+      },
+      {
+        id: 17,
+        cat: "defender",
+        catLabel: "Defender & ASR",
+        title: "17. ASR: Blokace krádeže přihlašovacích údajů z LSASS",
+        desc: "Druhá linie obrany k PPL – zablokuje jakémukoliv procesu pokus o otevření přístupu (handle) k paměti <code>lsass.exe</code>.",
+        code: 'Add-MpPreference -AttackSurfaceReductionRules_Ids 9e6c4e1f-7d60-472f-ba1a-a39ef669e4b2 -AttackSurfaceReductionRules_Actions Enabled',
+        tip: "Zásah pravidla se loguje v Defender Operational pod Event ID 1121."
+      },
+      {
+        id: 18,
+        cat: "defender",
+        catLabel: "Defender & ASR",
+        title: "18. ASR: Blokace spouštění skriptů z e-mailových klientů",
+        desc: "Zabrání spuštění škodlivých JavaScript / VBScript příloh přímo z e-mailového klienta.",
+        code: 'Add-MpPreference -AttackSurfaceReductionRules_Ids be9ba2d9-53ea-4cdc-84e5-9b1eeee46550 -AttackSurfaceReductionRules_Actions Enabled',
+        tip: "Identifikátor pravidla: be9ba2d9-53ea-4cdc-84e5-9b1eeee46550."
+      },
+      {
+        id: 19,
+        cat: "usb",
+        catLabel: "USB, Audit & BitLocker",
+        title: "19. Totální zablokování USB úložišť (USBSTOR = 4)",
+        desc: "Zakáže zavedení ovladače pro USB flash disky a externí HDD (obrana proti BadUSB/Rubber Ducky i krádeži dat insidery). Myši a klávesnice dál fungují.",
+        code: 'Set-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\USBSTOR" -Name "Start" -Value 4 -Force',
+        tip: "Start = 4 (Disabled), Start = 3 (Manual / výchozí)."
+      },
+      {
+        id: 20,
+        cat: "usb",
+        catLabel: "USB, Audit & BitLocker",
+        title: "20. Audit přihlášení (4625) a tvorby procesů vč. CommandLine (4688)",
+        desc: "Zapne auditování přihlášení a spouštění procesů včetně kompletních parametrů příkazové řádky pro SIEM a forenzní analýzu.",
+        code: 'auditpol /set /subcategory:"Logon" /success:enable /failure:enable\nauditpol /set /subcategory:"Process Creation" /success:enable\nSet-ItemProperty -Path "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit" -Name "ProcessCreationIncludeCmdLine_Enabled" -Value 1 -Type DWord -Force',
+        tip: "Bez ProcessCreationIncludeCmdLine_Enabled uvidíš jen název exe, ne parametry útočného skriptu."
+      },
+      {
+        id: 21,
+        cat: "usb",
+        catLabel: "USB, Audit & BitLocker",
+        title: "21. Kontrola stavu šifrování disku BitLocker a TPM 2.0",
+        desc: "Ověří stav šifrování svazků, použitou metodu a ochranu klíče (KeyProtector) proti fyzické krádeži zařízení.",
+        code: 'Get-BitLockerVolume | Select-Object MountPoint, VolumeStatus, EncryptionMethod, KeyProtector',
+        tip: "Proti krádeži zapnutého/uspaného notebooku nestačí samotný TPM – je nutný TPM + PIN."
+      }
+    ];
 
-        function filterCards() {
-            const query = searchInput.value.toLowerCase().trim();
-            let visibleCount = 0;
+    const CATEGORIES = [
+      { id: "all", label: "Vše (21)" },
+      { id: "lsass", label: "LSASS & Credentials" },
+      { id: "net", label: "Síť & Firewall" },
+      { id: "uac", label: "UAC Hardening" },
+      { id: "clm", label: "PowerShell CLM" },
+      { id: "defender", label: "Defender & ASR" },
+      { id: "usb", label: "USB, Audit & BitLocker" }
+    ];
 
-            cards.forEach(card => {
-                const category = card.getAttribute('data-category');
-                const text = card.innerText.toLowerCase();
+    let activeCategory = "all";
 
-                const matchesCategory = currentCategory === 'all' || category === currentCategory;
-                const matchesSearch = text.includes(query);
+    // ===================== RENDER FILTER PILLS & CARDS =====================
+    function renderFilterBar() {
+      const bar = document.getElementById("filter-bar");
+      bar.innerHTML = CATEGORIES.map(
+        (c) => `
+        <button class="filter-pill ${activeCategory === c.id ? "active" : ""}" onclick="setCategory('${c.id}')">
+          ${c.label}
+        </button>
+      `
+      ).join("");
+    }
 
-                if (matchesCategory && matchesSearch) {
-                    card.classList.remove('hidden');
-                    visibleCount++;
-                } else {
-                    card.classList.add('hidden');
-                }
-            });
+    function setCategory(catId) {
+      activeCategory = catId;
+      renderFilterBar();
+      renderCards();
+    }
 
-            resultsCount.textContent = `Zobrazeno ${visibleCount} z ${cards.length} konfigurací`;
-            if (visibleCount === 0) {
-                emptyState.classList.remove('hidden');
-            } else {
-                emptyState.classList.add('hidden');
-            }
-        }
+    function renderCards() {
+      const query = document.getElementById("search-input").value.trim().toLowerCase();
+      const grid = document.getElementById("cards-grid");
 
-        filterButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                filterButtons.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                currentCategory = btn.getAttribute('data-category');
-                filterCards();
-            });
-        });
+      const filtered = CONFIGS.filter((item) => {
+        const matchesCat = activeCategory === "all" || item.cat === activeCategory;
+        if (!matchesCat) return false;
+        if (!query) return true;
+        const haystack = `${item.title} ${item.desc} ${item.code} ${item.tip} ${item.catLabel}`.toLowerCase();
+        return haystack.includes(query);
+      });
 
-        searchInput.addEventListener('input', filterCards);
+      document.getElementById("counter-text").textContent = `Zobrazeno ${filtered.length} z ${CONFIGS.length} konfigurací`;
 
-        function copyCode(button) {
-            const card = button.closest('.card');
-            const codeText = card.querySelector('pre code').innerText;
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="card" style="grid-column: 1 / -1; text-align:center; padding:36px;">
+          <h3>Nic nenalezeno</h3>
+          <p class="card-desc" style="margin:0;">Zkus upravit hledaný výraz nebo přepnout kategorii na „Vše“.</p>
+        </div>`;
+        return;
+      }
 
-            navigator.clipboard.writeText(codeText).then(() => {
-                const originalText = button.textContent;
-                button.textContent = 'Zkopírováno!';
-                button.classList.add('copied');
+      grid.innerHTML = filtered
+        .map(
+          (item) => `
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <span class="cat-badge cat-${item.cat}">${item.catLabel}</span>
+              <button class="copy-btn" onclick="copyCode(${item.id}, this)">Kopírovat</button>
+            </div>
+            <h3>${item.title}</h3>
+            <p class="card-desc">${item.desc}</p>
+          </div>
+          <div>
+            <div class="code-box">
+              <pre>${escapeHtml(item.code)}</pre>
+            </div>
+            <div class="card-tip">💡 <span>${item.tip}</span></div>
+          </div>
+        </article>
+      `
+        )
+        .join("");
+    }
 
-                setTimeout(() => {
-                    button.textContent = originalText;
-                    button.classList.remove('copied');
-                }, 1800);
-            });
-        }
-    </script>
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function copyCode(id, btn) {
+      const item = CONFIGS.find((c) => c.id === id);
+      if (!item) return;
+      copyText(item.code, btn);
+    }
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btn.textContent;
+        btn.textContent = "Zkopírováno ✓";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.classList.remove("copied");
+        }, 1600);
+      });
+    }
+
+    function updateChecklist() {
+      const boxes = document.querySelectorAll(".check-item input");
+      const checked = Array.from(boxes).filter((b) => b.checked).length;
+      document.getElementById("checklist-progress").textContent = `${checked} / ${boxes.length} hotovo`;
+    }
+
+    // ===================== DOWNLOAD .PS1 SCRIPT =====================
+    function downloadHardeningScript() {
+      const header = `# ==============================================================================
+# WINDOWS HARDENING LAB SCRIPT (Podle prezentace Hardening systemu)
+# Spoustej jako Spravce: powershell -ExecutionPolicy Bypass -File .\\Hardening_Lab.ps1
+# ==============================================================================
+
+$principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Write-Host "[CHYBA] Tento skript musis spustit jako Spravce (Run as Administrator)!" -ForegroundColor Red
+    Pause
+    Exit
+}
+`;
+
+      // Vynecháme bod 12 (záměrně vyhazuje chybu pro test CLM) a bod 10 přesuneme až na úplný konec
+      const commands = CONFIGS
+        .filter((c) => c.id !== 12 && c.id !== 10)
+        .map((c) => `# ${c.title}\nWrite-Host "Provadim: ${c.title}" -ForegroundColor Yellow\n${c.code}`)
+        .join("\n\n");
+
+      const clmStep = CONFIGS.find((c) => c.id === 10);
+      const footer = `\n\n# ${clmStep.title} (az na konci skriptu)\nWrite-Host "Provadim: ${clmStep.title}" -ForegroundColor Yellow\n${clmStep.code}\n\nWrite-Host "\`n[HOTOVO] Restartuj VM pro plne projeveni zmen (PPL, CLM, SMBv1)!" -ForegroundColor Green\nPause\n`;
+
+      const fullScript = header + "\n" + commands + footer;
+      const blob = new Blob([fullScript], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Hardening_Lab.ps1";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // ===================== MODE & SUBTAB SWITCHING =====================
+    function switchMode(mode) {
+      document.getElementById("tab-cheatsheet").classList.toggle("active", mode === "cheatsheet");
+      document.getElementById("tab-test").classList.toggle("active", mode === "test");
+      document.getElementById("view-cheatsheet").classList.toggle("hidden", mode !== "cheatsheet");
+      document.getElementById("view-test").classList.toggle("hidden", mode !== "test");
+    }
+
+    function switchTestSubtab(sub) {
+      ["quiz", "fill", "flash"].forEach((name) => {
+        document.getElementById(`subtab-${name}`).classList.toggle("active", name === sub);
+        document.getElementById(`panel-${name}`).classList.toggle("hidden", name !== sub);
+      });
+    }
+
+    // ===================== QUIZ DATA & ENGINE =====================
+    const QUIZ_QUESTIONS = [
+      {
+        q: "Co znamená zkratka LotL (Living off the Land) v kybernetické bezpečnosti?",
+        options: [
+          "Útočník zneužívá legitimní zabudované nástroje systému (např. PowerShell, WMI), aby obešel antivir",
+          "Útočník fyzicky odpojí server od internetu a pracuje lokálně",
+          "Nasazení drahého EDR řešení na všechny koncové stanice",
+          "Zálohování dat na offline pásky mimo budovu"
+        ],
+        ans: 0,
+        explain: "Moderní útoky nepoužívají vlastní malware na disku, ale zneužívají legitimní binárky Microsoftu, které jsou v systému zapnuté."
+      },
+      {
+        q: "Který proces ve Windows spravuje přihlašovací údaje a NTLM hashe v paměti RAM (cíl nástroje Mimikatz)?",
+        options: ["svchost.exe", "lsass.exe", "winlogon.exe", "csrss.exe"],
+        ans: 1,
+        explain: "lsass.exe (Local Security Authority Subsystem Service) drží v RAM přihlašovací údaje, proto ho chráníme přes PPL a Credential Guard."
+      },
+      {
+        q: "Jakou hodnotu musíme nastavit u registru RunAsPPL v klíči HKLM\\...\\Control\\Lsa pro ochranu LSASS?",
+        options: ["0", "1", "2", "4"],
+        ans: 1,
+        explain: "RunAsPPL = 1 vynutí spuštění LSASS v režimu Protected Process Light (chráněný proces)."
+      },
+      {
+        q: "Jak funguje Windows Defender Credential Guard a jak se jmenuje izolovaný proces v hypervizoru?",
+        options: [
+          "Ukládá hesla na cloud Microsoftu pomocí procesu CloudLSA.exe",
+          "Izoluje tajemství pomocí virtualizace (VBS) do procesu LSAIso.exe, kam nemá přístup ani SYSTEM",
+          "Šifruje pevný disk pomocí čipu TPM 2.0",
+          "Zakazuje přihlášení lokálního administrátora přes síť"
+        ],
+        ans: 1,
+        explain: "Credential Guard využívá VBS (Virtualization-Based Security) a izolovaný proces LSAIso.exe."
+      },
+      {
+        q: "Jaké Event ID v Event Vieweru (DeviceGuard) po restartu potvrdí, že hypervizor reálně aktivoval Credential Guard?",
+        options: ["Event ID 123", "Event ID 1121", "Event ID 4688", "Event ID 5007"],
+        ans: 0,
+        explain: "Event ID 123 v logu DeviceGuard potvrzuje, že hypervizor ochranu reálně aktivoval."
+      },
+      {
+        q: "Jaký nástroj útočník typicky používá k odchytávání NetNTLMv2 hashů z broadcast dotazů LLMNR a NBT-NS?",
+        options: ["Mimikatz", "Responder", "Nmap", "Wireshark"],
+        ans: 1,
+        explain: "Responder odpovídá na neúspěšné LLMNR/NetBIOS broadcast dotazy v síti a nutí oběť poslat svůj NetNTLMv2 hash."
+      },
+      {
+        q: "Co dělá nastavení SMB Signing (RequireSecuritySignature = $true)?",
+        options: [
+          "Úplně odinstaluje SMBv1 ze systému",
+          "Digitálně podepisuje každý SMB paket a zastavuje SMB Relay útoky",
+          "Šifruje DNS dotazy přes HTTPS",
+          "Zakazuje připojení USB flash disků"
+        ],
+        ans: 1,
+        explain: "SMB Signing kryptograficky podepisuje pakety, takže útočník nemůže zachycenou relaci přeposlat dál (SMB Relay)."
+      },
+      {
+        q: "Proč je defaultní nastavení UAC zranitelné vůči UAC Bypassu?",
+        options: [
+          "Protože UAC je ve výchozím stavu úplně vypnuté",
+          "Obsahuje auto-elevate binárky Microsoftu, které nevyvolají UAC okno a lze u nich zneužít DLL Hijacking",
+          "Heslo administrátora je uloženo v registru v plaintextu",
+          "Defaultní UAC blokuje pouze USB zařízení"
+        ],
+        ans: 1,
+        explain: "Útočník podstrčí škodlivou knihovnu (DLL Hijacking) legitimní auto-elevate binárce a získá Elevated token bez UAC okna."
+      },
+      {
+        q: "Jaké hodnoty nastavíme pro maximální UAC hardening (režim Always Notify + ochrana pro vestavěný účet Administrator)?",
+        options: [
+          "ConsentPromptBehaviorAdmin = 2 a FilterAdministratorToken = 1",
+          "ConsentPromptBehaviorAdmin = 0 a FilterAdministratorToken = 0",
+          "ConsentPromptBehaviorAdmin = 5 a FilterAdministratorToken = 4",
+          "EnableMulticast = 0 a Start = 4"
+        ],
+        ans: 0,
+        explain: "Hodnota 2 vynutí Secure Desktop při každé změně (Always Notify) a FilterAdministratorToken = 1 zapne UAC i pro účet Administrator (RID 500)."
+      },
+      {
+        q: "Co dělá režim PowerShell Constrained Language Mode (CLM)?",
+        options: [
+          "Zakáže spouštění jakýchkoliv příkazů v PowerShellu",
+          "Povolí běžné cmdlety, ale zablokuje nepovolené .NET třídy, Win32 API a přímou manipulaci s pamětí",
+          "Přepne PowerShell do angličtiny",
+          "Automaticky maže historii příkazů po zavření okna"
+        ],
+        ans: 1,
+        explain: "V CLM fungují základní administrační cmdlety, ale 99 % útočných skriptů (PowerSploit, Nishang) selže na volání .NET/Win32 API."
+      },
+      {
+        q: "Jakou hodnotu má systémová proměnná __PSLockdownPolicy pro zapnutí Constrained Language Mode?",
+        options: ["1", "2", "4", "10"],
+        ans: 2,
+        explain: "__PSLockdownPolicy = 4 přepne PowerShell do režimu ConstrainedLanguage."
+      },
+      {
+        q: "Jaký problém řeší nástroj Microsoft LAPS?",
+        options: [
+          "Šifruje pevné disky na noteboocích",
+          "Generuje unikátní náhodné heslo lokálního administrátora pro každý počítač zvlášť a ukládá ho do AD",
+          "Blokuje spouštění maker v Excelu",
+          "Filtruje škodlivé webové stránky v prohlížeči"
+        ],
+        ans: 1,
+        explain: "LAPS brání útokům Pass-the-Hash při naklonování stejného obrazu Windows na stovky firemních stanic."
+      },
+      {
+        q: "Které ASR pravidlo brání makrům v Excelu/Wordu spustit PowerShell nebo cmd.exe?",
+        options: [
+          "Blokovat Office aplikacím vytvářet dceřiné procesy (d4f940ab-401b-4efc-aadc-ad5f3c50688a)",
+          "Blokovat krádež přihlašovacích údajů z LSASS (9e6c4e1f-7d60-472f-ba1a-a39ef669e4b2)",
+          "Blokovat spouštění skriptů z e-mailů (be9ba2d9-53ea-4cdc-84e5-9b1eeee46550)",
+          "Zakázat USBSTOR"
+        ],
+        ans: 0,
+        explain: "GUID d4f940ab-401b-4efc-aadc-ad5f3c50688a zakazuje aplikacím Office vytvářet dceřiné procesy."
+      },
+      {
+        q: "Jakou číselnou hodnotu má parametr ASR pravidla pro režim Audit (monitorování bez blokace)?",
+        options: ["0", "1", "2", "4"],
+        ans: 2,
+        explain: "Value = 1 znamená Block (Enabled), Value = 2 znamená AuditMode (pouze loguje do Event ID 1121 bez blokování)."
+      },
+      {
+        q: "Jaký příkaz zapne ochranu Windows Defenderu proti tomu, aby ho útočník (i jako admin) vypnul?",
+        options: [
+          "Set-MpPreference -DisableTamperProtection $false",
+          "Set-MpPreference -DisableTamperProtection $true",
+          "Set-MpPreference -PUAProtection Enabled",
+          "Set-MpPreference -CloudBlockLevel HighPlus"
+        ],
+        ans: 0,
+        explain: "Parametr se jmenuje DisableTamperProtection, takže jeho nastavením na $false ochranu zapneme."
+      },
+      {
+        q: "Co se stane s myší a klávesnicí, když v registru nastavíš službě USBSTOR hodnotu Start = 4?",
+        options: [
+          "Přestanou okamžitě fungovat všechna USB zařízení včetně myši a klávesnice",
+          "Myši, klávesnice a tiskárny dál fungují (používají ovladače mouclass/kbdclass), zablokují se jen USB flash disky a externí HDD",
+          "Počítač nenabootuje do Windows",
+          "Zablokuje se pouze nabíjení přes USB"
+        ],
+        ans: 1,
+        explain: "USBSTOR řídí pouze Mass Storage (úložná média). HID zařízení (myš, klávesnice) používají jiné ovladače."
+      },
+      {
+        q: "Co je BadUSB / Rubber Ducky?",
+        options: [
+          "Virus ukrytý v PDF příloze",
+          "Zařízení vypadající jako flashka, které se po zapojení nahlásí jako rychlá USB klávesnice a během sekundy napíše payload do PowerShellu",
+          "Typ ransomwaru zneužívající SMBv1",
+          "Nástroj pro testování hesel v prohlížeči"
+        ],
+        ans: 1,
+        explain: "BadUSB emuluje stisky kláves (HID), takže klasický antivir ho nezachytí, protože si myslí, že píše reálný uživatel."
+      },
+      {
+        q: "Proč v enterprise prostředí zakazujeme ukládání hesel přímo v prohlížeči (Chrome/Edge)?",
+        options: [
+          "Protože prohlížeče hesla vůbec nešifrují",
+          "Klíč k heslům drží uživatelský profil a malware typu Info-stealer je dokáže vytáhnout během milisekundy",
+          "Zpomaluje to načítání stránek",
+          "Vyžaduje to placenou licenci Microsoftu"
+        ],
+        ans: 1,
+        explain: "Info-stealery cílí přímo na lokální databázi hesel v uživatelském profilu prohlížeče."
+      },
+      {
+        q: "Jaký port a protokol využívá šifrované DNS (DoH – DNS over HTTPS)?",
+        options: ["UDP port 53", "TCP port 443", "TCP port 23", "UDP port 137"],
+        ans: 1,
+        explain: "DoH zabalí DNS dotaz do standardního šifrovaného HTTPS provozu na TCP portu 443."
+      },
+      {
+        q: "Které Event ID v Security logu značí vytvoření nového procesu a co musíme zapnout navíc, abychom viděli parametry útočného skriptu?",
+        options: [
+          "Event ID 4688 + registr ProcessCreationIncludeCmdLine_Enabled = 1",
+          "Event ID 4625 + registr RunAsPPL = 1",
+          "Event ID 1121 + registr EnableMulticast = 0",
+          "Event ID 5007 + registr Start = 4"
+        ],
+        ans: 0,
+        explain: "Bez zapnutí ProcessCreationIncludeCmdLine_Enabled uvidíš v Event ID 4688 jen název powershell.exe, ale ne jeho argumenty."
+      },
+      {
+        q: "Kterou vlastnost z modelu Parkerian Hexad uchrání BitLocker + TPM 2.0 při fyzické krádeži notebooku?",
+        options: [
+          "Possession (držbu média)",
+          "Confidentiality (důvěrnost dat)",
+          "Availability (dostupnost)",
+          "Authenticity (autenticitu)"
+        ],
+        ans: 1,
+        explain: "Krádeží notebooku ztrácíš Possession (fyzickou držbu), ale šifrování BitLockerem uchrání Confidentiality (důvěrnost dat)."
+      },
+      {
+        q: "Co musíš kombinovat s čipem TPM 2.0 u BitLockeru, aby byl notebook chráněný i při krádeži v zapnutém nebo uspaném stavu?",
+        options: [
+          "Pre-Boot Authentication (TPM + PIN při startu)",
+          "Vypnutí UAC",
+          "Zapnutí SMBv1",
+          "Povolení WDigest"
+        ],
+        ans: 0,
+        explain: "Samotný TPM odemkne disk automaticky při startu. Kombinace TPM + PIN vyžaduje zadání PINu před nabootováním OS."
+      }
+    ];
+
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    let wrongIndices = [];
+    let activeQuizList = [...QUIZ_QUESTIONS];
+
+    function renderQuiz() {
+      const box = document.getElementById("quiz-box");
+
+      if (quizIndex >= activeQuizList.length) {
+        const pct = Math.round((quizScore / activeQuizList.length) * 100);
+        box.innerHTML = `
+          <div style="text-align:center; padding: 16px 0;">
+            <span class="badge-top">VÝSLEDEK TESTU</span>
+            <h2 style="font-size:28px; margin-bottom:8px;">${quizScore} / ${activeQuizList.length} (${pct} %)</h2>
+            <p class="subtitle" style="margin-bottom:22px;">
+              ${pct >= 85 ? "🔥 Parádní práce! Na test z hardeningu jsi připravený na jedničku." : pct >= 60 ? "👍 Dobrý základ, projdi si ještě chybné otázky." : "📚 Mrkni ještě jednou na tahák a zkus test zopakovat."}
+            </p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button class="btn-primary" onclick="restartQuiz(false)">🔄 Zkusit celý kvíz znovu</button>
+              ${wrongIndices.length > 0 ? `<button class="btn-secondary" onclick="restartQuiz(true)">🎯 Procvičit jen chyby (${wrongIndices.length})</button>` : ""}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const qObj = activeQuizList[quizIndex];
+      const progressPct = Math.round((quizIndex / activeQuizList.length) * 100);
+
+      box.innerHTML = `
+        <div class="quiz-meta">
+          <span>Otázka ${quizIndex + 1} z ${activeQuizList.length}</span>
+          <span>Správně: ${quizScore}</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:${progressPct}%"></div>
+        </div>
+        <div class="quiz-question">${qObj.q}</div>
+        <div class="quiz-options">
+          ${qObj.options
+            .map(
+              (opt, idx) => `
+            <button class="option-btn" id="opt-${idx}" onclick="selectQuizOption(${idx})">
+              ${String.fromCharCode(65 + idx)}) ${opt}
+            </button>
+          `
+            )
+            .join("")}
+        </div>
+        <div id="quiz-explain-slot"></div>
+        <div class="quiz-footer">
+          <button class="btn-secondary" onclick="restartQuiz(false)">Resetovat test</button>
+          <button class="btn-primary hidden" id="next-q-btn" onclick="nextQuizQuestion()">
+            ${quizIndex + 1 === activeQuizList.length ? "Zobrazit výsledek →" : "Další otázka →"}
+          </button>
+        </div>
+      `;
+    }
+
+    function selectQuizOption(idx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const qObj = activeQuizList[quizIndex];
+      const buttons = document.querySelectorAll(".option-btn");
+
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === qObj.ans) b.classList.add("correct");
+        if (i === idx && idx !== qObj.ans) b.classList.add("wrong");
+      });
+
+      if (idx === qObj.ans) {
+        quizScore++;
+      } else {
+        wrongIndices.push(qObj);
+      }
+
+      document.getElementById("quiz-explain-slot").innerHTML = `
+        <div class="quiz-explain">💡 <strong>Vysvětlení:</strong> ${qObj.explain}</div>
+      `;
+      document.getElementById("next-q-btn").classList.remove("hidden");
+    }
+
+    function nextQuizQuestion() {
+      quizIndex++;
+      quizAnswered = false;
+      renderQuiz();
+    }
+
+    function restartQuiz(onlyWrong) {
+      if (onlyWrong && wrongIndices.length > 0) {
+        activeQuizList = [...wrongIndices];
+      } else {
+        activeQuizList = [...QUIZ_QUESTIONS];
+      }
+      wrongIndices = [];
+      quizIndex = 0;
+      quizScore = 0;
+      quizAnswered = false;
+      renderQuiz();
+    }
+
+    // ===================== FILL-IN COMMANDS ENGINE =====================
+    const FILL_TASKS = [
+      {
+        title: "1. Ochrana LSASS jako chráněného procesu (PPL)",
+        snippet: 'New-ItemProperty -Path "HKLM:\\...\\Control\\Lsa" -Name "<span class="fill-blank">???</span>" -Value 1 -PropertyType DWORD -Force',
+        answer: "RunAsPPL",
+        placeholder: "Název hodnoty registru..."
+      },
+      {
+        title: "2. Vypnutí ukládání plaintext hesel přes WDigest",
+        snippet: 'Set-ItemProperty -Path "HKLM:\\...\\WDigest" -Name "UseLogonCredential" -Value <span class="fill-blank">?</span> -Force',
+        answer: "0",
+        placeholder: "Číselná hodnota..."
+      },
+      {
+        title: "3. Vypnutí LLMNR přes registr DNSClient",
+        snippet: 'New-ItemProperty -Path "HKLM:\\...\\DNSClient" -Name "EnableMulticast" -Value <span class="fill-blank">?</span> -PropertyType DWORD -Force',
+        answer: "0",
+        placeholder: "Číselná hodnota..."
+      },
+      {
+        title: "4. Odstranění SMBv1 ze systému",
+        snippet: 'Disable-WindowsOptionalFeature -Online -FeatureName "<span class="fill-blank">???</span>" -NoRestart',
+        answer: "SMB1Protocol",
+        placeholder: "Název Windows Feature..."
+      },
+      {
+        title: "5. UAC na maximum (Always Notify)",
+        snippet: 'Set-ItemProperty -Path "HKLM:\\...\\Policies\\System" -Name "ConsentPromptBehaviorAdmin" -Value <span class="fill-blank">?</span> -Force',
+        answer: "2",
+        placeholder: "Číselná hodnota..."
+      },
+      {
+        title: "6. UAC ochrana i pro vestavěný účet Administrator",
+        snippet: 'Set-ItemProperty -Path "HKLM:\\...\\Policies\\System" -Name "FilterAdministratorToken" -Value <span class="fill-blank">?</span> -Force',
+        answer: "1",
+        placeholder: "Číselná hodnota..."
+      },
+      {
+        title: "7. Zamknutí PowerShellu do Constrained Language Mode",
+        snippet: '[Environment]::SetEnvironmentVariable("__PSLockdownPolicy", "<span class="fill-blank">?</span>", "Machine")',
+        answer: "4",
+        placeholder: "Číselná hodnota..."
+      },
+      {
+        title: "8. Zjištění aktuálního LanguageMode v PowerShellu",
+        snippet: '$ExecutionContext.SessionState.<span class="fill-blank">???</span>',
+        answer: "LanguageMode",
+        placeholder: "Název vlastnosti..."
+      },
+      {
+        title: "9. Zapnutí PUA ochrany v Windows Defenderu",
+        snippet: 'Set-MpPreference -PUAProtection <span class="fill-blank">???</span>',
+        answer: "Enabled",
+        placeholder: "Hodnota parametru..."
+      },
+      {
+        title: "10. Zapnutí Tamper Protection v Defenderu",
+        snippet: 'Set-MpPreference -DisableTamperProtection <span class="fill-blank">???</span>',
+        answer: "$false",
+        placeholder: "$true nebo $false..."
+      },
+      {
+        title: "11. Zákaz USB Mass Storage ovladače (USBSTOR)",
+        snippet: 'Set-ItemProperty -Path "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\USBSTOR" -Name "Start" -Value <span class="fill-blank">?</span> -Force',
+        answer: "4",
+        placeholder: "Číselná hodnota..."
+      },
+      {
+        title: "12. Uložení příkazové řádky do Event ID 4688",
+        snippet: 'Set-ItemProperty -Path "HKLM:\\...\\Policies\\System\\Audit" -Name "<span class="fill-blank">???</span>" -Value 1',
+        answer: "ProcessCreationIncludeCmdLine_Enabled",
+        placeholder: "Název registru..."
+      }
+    ];
+
+    let fillSolved = new Set();
+
+    function renderFillTasks() {
+      const grid = document.getElementById("fill-grid");
+      grid.innerHTML = FILL_TASKS.map(
+        (t, idx) => `
+        <div class="fill-card">
+          <h4>${t.title}</h4>
+          <div class="fill-snippet">${t.snippet}</div>
+          <div class="fill-row">
+            <input type="text" class="fill-input" id="fill-in-${idx}" placeholder="${t.placeholder}" onkeydown="if(event.key==='Enter') checkFill(${idx})" />
+            <button class="btn-primary" onclick="checkFill(${idx})">Ověřit</button>
+          </div>
+          <div class="fill-feedback" id="fill-fb-${idx}"></div>
+        </div>
+      `
+      ).join("");
+    }
+
+    function checkFill(idx) {
+      const input = document.getElementById(`fill-in-${idx}`);
+      const fb = document.getElementById(`fill-fb-${idx}`);
+      const userVal = input.value.trim();
+      const expected = FILL_TASKS[idx].answer;
+
+      if (userVal.toLowerCase() === expected.toLowerCase()) {
+        fb.innerHTML = `<span style="color:#4ade80;">✅ Správně! (<code>${expected}</code>)</span>`;
+        input.style.borderColor = "#22c55e";
+        fillSolved.add(idx);
+        document.getElementById("fill-score").textContent = `Skóre: ${fillSolved.size} / ${FILL_TASKS.length}`;
+      } else {
+        fb.innerHTML = `<span style="color:#fb7185;">❌ Zkus to znovu. Správná odpověď: <code>${expected}</code></span>`;
+        input.style.borderColor = "#ef4444";
+      }
+    }
+
+    // ===================== FLASHCARDS ENGINE =====================
+    const FLASHCARDS = [
+      { cat: "Principy", q: "Co znamená ASR (Attack Surface Reduction)?", a: "Smazání nebo deaktivace všeho, co není kriticky nutné pro běh schválené služby (nepoužívané protokoly, porty, účty, binárky)." },
+      { cat: "Principy", q: "Co je PoLP (Principle of Least Privilege)?", a: "Striktní ořezání práv uživatelů i procesů na absolutní minimum nutné pro jejich práci." },
+      { cat: "LSASS", q: "Jaký je rozdíl mezi RunAsPPL a Credential Guard?", a: "RunAsPPL (RunAsPPL = 1) chrání samotný proces lsass.exe v jádře. Credential Guard izoluje tajemství pomocí virtualizace (VBS) do procesu LSAIso.exe." },
+      { cat: "LSASS", q: "K čemu slouží klíč UseLogonCredential = 0 v cestě WDigest?", a: "Zakáže ukládání hesel v otevřeném textu (plaintext) do paměti LSASS." },
+      { cat: "Síť", q: "Jaký je hlavní rozdíl mezi LLMNR a SMBv1 útokem?", a: "LLMNR/NBT-NS slouží pro lokální broadcast překlad jmen (zneužívá Responder pro odchyt NetNTLMv2 hashů). SMBv1 je zastaralý protokol sdílení souborů (vektor pro EternalBlue / WannaCry)." },
+      { cat: "Síť", q: "Proti jakému útoku chrání SMB Signing?", a: "Proti SMB Relay útokům – podepisuje každý paket, takže zachycenou relaci nelze přeposlat na jiný server." },
+      { cat: "UAC", q: "Proč nestačí defaultní nastavení UAC?", a: "Obsahuje auto-elevate binárky Microsoftu, u kterých útočník zneužije DLL Hijacking a zvýší práva bez zobrazení UAC okna." },
+      { cat: "UAC", q: "Co dělá FilterAdministratorToken = 1?", a: "Zapíná UAC schvalovací režim (Admin Approval Mode) i pro vestavěný účet Administrator (RID 500)." },
+      { cat: "PowerShell", q: "Jak zapnout a ověřit Constrained Language Mode (CLM)?", a: "Zapnutí: __PSLockdownPolicy = 4 (v praxi přes AppLocker/WDAC). Ověření: $ExecutionContext.SessionState.LanguageMode." },
+      { cat: "Správa účtů", q: "Jak funguje Microsoft LAPS?", a: "Automaticky generuje unikátní silné heslo lokálního administrátora pro každý počítač a ukládá ho šifrovaně do Active Directory (brání Pass-the-Hash)." },
+      { cat: "Defender & ASR", q: "Co udělá CloudBlockLevel HighPlus ve Windows Defenderu?", a: "Zmrazí neznámý spustitelný soubor na ~10 sekund, pošle metadata do AI cloudu Microsoftu a podle analýzy ho pustí nebo smaže." },
+      { cat: "Defender & ASR", q: "Jaký je rozdíl mezi hodnotou 1 a 2 u ASR pravidel?", a: "1 = Enabled (Block – natvrdo zablokuje). 2 = AuditMode (pouze zaloguje do Event ID 1121 bez blokování)." },
+      { cat: "Event Viewer", q: "Co znamenají Event ID 123, 1121 a 5007?", a: "123 = Credential Guard aktivován hypervizorem. 1121 = ASR pravidlo zablokovalo útok. 5007 = Změna konfigurace Windows Defenderu." },
+      { cat: "USB", q: "Jak zakázat USB flash disky bez vyřazení myši a klávesnice?", a: "Nastavit Start = 4 u služby USBSTOR v registru (myš a klávesnice používají ovladače mouclass a kbdclass)." },
+      { cat: "Síť / DNS", q: "Jak funguje DoH (DNS over HTTPS)?", a: "Zabalí DNS dotazy do šifrovaného HTTPS provozu (TCP 443) místo nešifrovaného UDP 53 → brání DNS Sniffingu a Spoofingu." },
+      { cat: "Šifrování", q: "Proč samotný čip TPM 2.0 u BitLockeru nestačí při krádeži zapnutého notebooku?", a: "TPM odemkne disk automaticky při startu. Proti krádeži zapnutého/uspaného PC je nutné nastavit Pre-Boot Authentication (TPM + PIN)." }
+    ];
+
+    let flashIdx = 0;
+    let flashFlipped = false;
+
+    function renderFlashcard() {
+      const card = FLASHCARDS[flashIdx];
+      document.getElementById("flash-counter").textContent = `Kartička ${flashIdx + 1} / ${FLASHCARDS.length}`;
+      document.getElementById("flash-cat").textContent = card.cat;
+      document.getElementById("flash-q").textContent = card.q;
+      document.getElementById("flash-a").textContent = card.a;
+
+      document.querySelector(".flash-front").classList.toggle("hidden", flashFlipped);
+      document.querySelector(".flash-back").classList.toggle("hidden", !flashFlipped);
+    }
+
+    function flipFlashcard() {
+      flashFlipped = !flashFlipped;
+      renderFlashcard();
+    }
+
+    function nextFlashcard() {
+      flashIdx = (flashIdx + 1) % FLASHCARDS.length;
+      flashFlipped = false;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      flashIdx = (flashIdx - 1 + FLASHCARDS.length) % FLASHCARDS.length;
+      flashFlipped = false;
+      renderFlashcard();
+    }
+
+    function shuffleFlashcards() {
+      for (let i = FLASHCARDS.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [FLASHCARDS[i], FLASHCARDS[j]] = [FLASHCARDS[j], FLASHCARDS[i]];
+      }
+      flashIdx = 0;
+      flashFlipped = false;
+      renderFlashcard();
+    }
+
+    // ===================== INIT =====================
+    renderFilterBar();
+    renderCards();
+    renderQuiz();
+    renderFillTasks();
+    renderFlashcard();
+  </script>
 </body>
 </html>
