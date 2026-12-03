@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hardening Systému – Přehled PowerShell Příkazů</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-top">
+                <div>
+                    <span class="badge-header">WINDOWS SERVER & WORKSTATION SECURITY</span>
+                    <h1>Hardening Systému – Tahák &amp; Příkazy</h1>
+                    <p class="subtitle">Kompletní přehled PowerShell konfigurací, registrů a ASR pravidel pro zabezpečení koncových stanic a serverů</p>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="search-box">
+                    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Hledat příkaz, registr, GUID nebo popis (např. LSASS, SMBv1, CLM, 4688)...">
+                </div>
+
+                <div class="filter-buttons" id="filterButtons">
+                    <button class="filter-btn active" data-category="all">Vše (21)</button>
+                    <button class="filter-btn" data-category="lsass">LSASS &amp; Credentials</button>
+                    <button class="filter-btn" data-category="network">Síť &amp; Firewall</button>
+                    <button class="filter-btn" data-category="uac">UAC Hardening</button>
+                    <button class="filter-btn" data-category="powershell">PowerShell CLM</button>
+                    <button class="filter-btn" data-category="defender">Defender &amp; ASR</button>
+                    <button class="filter-btn" data-category="endpoints">USB, Audit &amp; BitLocker</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="stats-bar">
+            <span id="resultsCount">Zobrazeno 21 z 21 konfigurací</span>
+        </div>
+
+        <div class="cards-grid" id="cardsGrid">
+            <!-- 1. LSASS PPL -->
+            <article class="card" data-category="lsass">
+                <div class="card-header">
+                    <span class="tag tag-lsass">LSASS &amp; Credentials</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Aktivace ochrany LSA jako chráněného procesu (PPL)</h2>
+                <p class="description">Vynutí spuštění procesu <code>lsass.exe</code> v režimu Protected Process Light. Brání injektáži kódu a čtení paměti s hesly běžnými administrátorskými nástroji (např. Mimikatz).</p>
+                <pre><code>New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa" -Name "RunAsPPL" -Value 1 -PropertyType DWORD -Force</code></pre>
+            </article>
+
+            <!-- 2. WDigest -->
+            <article class="card" data-category="lsass">
+                <div class="card-header">
+                    <span class="tag tag-lsass">LSASS &amp; Credentials</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Vypnutí ukládání plaintext hesel přes WDigest</h2>
+                <p class="description">Natvrdo zakáže ukládání přihlašovacích údajů v otevřeném textu (plaintext) do operační paměti LSASS u starších autentizačních mechanismů.</p>
+                <pre><code>Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest" -Name "UseLogonCredential" -Value 0 -Force</code></pre>
+            </article>
+
+            <!-- 3. Credential Guard Check -->
+            <article class="card" data-category="lsass">
+                <div class="card-header">
+                    <span class="tag tag-lsass">LSASS &amp; Credentials</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Ověření stavu VBS a Windows Defender Credential Guard</h2>
+                <p class="description">Zkontroluje, zda systém reálně izoluje přihlašovací údaje v chráněném hypervizoru (proces <code>LSAIso.exe</code>), kam nemá přístup ani účet <code>NT AUTHORITY\SYSTEM</code>.</p>
+                <pre><code>(Get-CimInstance -ClassName Win32_DeviceGuard -Namespace root\Microsoft\DeviceGuard).SecurityServicesRunning</code></pre>
+            </article>
+
+            <!-- 4. Disable LLMNR -->
+            <article class="card" data-category="network">
+                <div class="card-header">
+                    <span class="tag tag-network">Síť &amp; Firewall</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Úplné vypnutí protokolu LLMNR přes registr</h2>
+                <p class="description">Zablokuje multicastové dotazy pro překlad jmen v lokální síti, čímž eliminuje MITM útoky a odchytávání NetNTLMv2 hashů (např. nástrojem Responder).</p>
+                <pre><code>New-Item -Path "HKLM:\Software\Policies\Microsoft\Windows NT" -Name "DNSClient" -ErrorAction SilentlyContinue
+New-ItemProperty -Path "HKLM:\Software\Policies\Microsoft\Windows NT\DNSClient" -Name "EnableMulticast" -Value 0 -PropertyType DWORD -Force</code></pre>
+            </article>
+
+            <!-- 5. Disable SMBv1 -->
+            <article class="card" data-category="network">
+                <div class="card-header">
+                    <span class="tag tag-network">Síť &amp; Firewall</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Kompletní odinstalace protokolu SMBv1 z jádra OS</h2>
+                <p class="description">Odstraní zastaralý a nebezpečný protokol SMBv1 z 90. let (známý vektor pro exploit EternalBlue a ransomware WannaCry).</p>
+                <pre><code>Disable-WindowsOptionalFeature -Online -FeatureName "SMB1Protocol" -NoRestart</code></pre>
+            </article>
+
+            <!-- 6. SMB Signing -->
+            <article class="card" data-category="network">
+                <div class="card-header">
+                    <span class="tag tag-network">Síť &amp; Firewall</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Vynucení podepisování SMB komunikace (SMB Signing)</h2>
+                <p class="description">Kryptografická stopka pro SMB Relay útoky na úrovni serveru i klienta. Vyžaduje digitální podpis každého paketu (režie CPU je jen cca 1–2 %).</p>
+                <pre><code>Set-SmbServerConfiguration -RequireSecuritySignature $true -Force
+Set-SmbClientConfiguration -RequireSecuritySignature $true -Force</code></pre>
+            </article>
+
+            <!-- 7. Block Telnet Outbound -->
+            <article class="card" data-category="network">
+                <div class="card-header">
+                    <span class="tag tag-network">Síť &amp; Firewall</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Blokace odchozího nešifrovaného protokolu Telnet</h2>
+                <p class="description">Vytvoří pravidlo v lokálním Windows Defender Firewallu, které zablokuje nešifrovanou odchozí komunikaci na TCP portu 23 a omezí Lateral Movement.</p>
+                <pre><code>New-NetFirewallRule -DisplayName "Blokace Telnet Out" -Direction Outbound -Protocol TCP -RemotePort 23 -Action Block</code></pre>
+            </article>
+
+            <!-- 8. UAC Always Notify -->
+            <article class="card" data-category="uac">
+                <div class="card-header">
+                    <span class="tag tag-uac">UAC Hardening</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Vynucení nejvyšší úrovně UAC (Always Notify)</h2>
+                <p class="description">Přepne UAC do režimu „Vždy upozornit“ na zabezpečené ploše (Secure Desktop). Blokuje bezdotykové UAC Bypass techniky zneužívající auto-elevate binárky a DLL Hijacking.</p>
+                <pre><code>Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" -Name "ConsentPromptBehaviorAdmin" -Value 2 -Force</code></pre>
+            </article>
+
+            <!-- 9. UAC FilterAdministratorToken -->
+            <article class="card" data-category="uac">
+                <div class="card-header">
+                    <span class="tag tag-uac">UAC Hardening</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Vynucení UAC ochrany i pro vestavěný účet Administrator</h2>
+                <p class="description">Aktivuje schvalovací režim UAC i pro výchozí lokální účet <code>Administrator</code>, u kterého Windows ve výchozím nastavení UAC vůbec nevyžadují.</p>
+                <pre><code>Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" -Name "FilterAdministratorToken" -Value 1 -Force</code></pre>
+            </article>
+
+            <!-- 10. PowerShell CLM Enforce -->
+            <article class="card" data-category="powershell">
+                <div class="card-header">
+                    <span class="tag tag-powershell">PowerShell CLM</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Uzamčení PowerShellu do Constrained Language Mode (CLM)</h2>
+                <p class="description">Omezí slovní zásobu PowerShellu – zakáže volání Win32 API, nepovolené .NET třídy a přímou manipulaci s pamětí. Vyřadí 99 % útočných frameworků (PowerSploit, Nishang).</p>
+                <pre><code>[Environment]::SetEnvironmentVariable("__PSLockdownPolicy", "4", "Machine")</code></pre>
+            </article>
+
+            <!-- 11. PowerShell CLM Verify -->
+            <article class="card" data-category="powershell">
+                <div class="card-header">
+                    <span class="tag tag-powershell">PowerShell CLM</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Ověření aktuálního jazykového režimu PowerShellu</h2>
+                <p class="description">Zkontroluje, zda omezení reálně platí. Správně zabezpečený systém musí vrátit hodnotu <code>ConstrainedLanguage</code>.</p>
+                <pre><code>$ExecutionContext.SessionState.LanguageMode</code></pre>
+            </article>
+
+            <!-- 12. PowerShell CLM Test -->
+            <article class="card" data-category="powershell">
+                <div class="card-header">
+                    <span class="tag tag-powershell">PowerShell CLM</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Test technického bloku CLM (alokace paměti přes .NET)</h2>
+                <p class="description">Pokus o přímé zavolání .NET objektu pro práci s nespravovanou pamětí. V režimu CLM musí okamžitě vyhodit fatální chybu.</p>
+                <pre><code>[System.Runtime.InteropServices.Marshal]::AllocHGlobal(1024)</code></pre>
+            </article>
+
+            <!-- 13. Defender Cloud MAPS -->
+            <article class="card" data-category="defender">
+                <div class="card-header">
+                    <span class="tag tag-defender">Defender &amp; ASR</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Vynucení cloudové ochrany (MAPS) a HighPlus blokace</h2>
+                <p class="description">Přepne Defender do agresivní proaktivní ochrany. Neznámou binárku na 10 sekund zmrazí, odešle metadata do cloudu k AI analýze a až poté ji pustí nebo smaže.</p>
+                <pre><code>Set-MpPreference -MAPSReporting Advanced
+Set-MpPreference -SubmitSamplesConsent SendSafeSamples
+Set-MpPreference -CloudBlockLevel HighPlus</code></pre>
+            </article>
+
+            <!-- 14. Defender PUA Protection -->
+            <article class="card" data-category="defender">
+                <div class="card-header">
+                    <span class="tag tag-defender">Defender &amp; ASR</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Tvrdá blokace potenciálně nechtěných aplikací (PUA)</h2>
+                <p class="description">Zapne okamžitou blokaci a smazání pochybných stahovačů, adwaru a nevyžádaného softwaru ještě před jejich spuštěním.</p>
+                <pre><code>Set-MpPreference -PUAProtection Enabled</code></pre>
+            </article>
+
+            <!-- 15. Defender Tamper Protection -->
+            <article class="card" data-category="defender">
+                <div class="card-header">
+                    <span class="tag tag-defender">Defender &amp; ASR</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Aktivace ochrany proti manipulaci (Tamper Protection)</h2>
+                <p class="description">Zamezí útočníkovi (i když získá práva lokálního administrátora) vypnout nebo upravit bezpečnostní funkce Defenderu přes skripty či registr.</p>
+                <pre><code>Set-MpPreference -DisableTamperProtection $false</code></pre>
+            </article>
+
+            <!-- 16. ASR Office Child Processes -->
+            <article class="card" data-category="defender">
+                <div class="card-header">
+                    <span class="tag tag-defender">Defender &amp; ASR</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>ASR: Zákaz vytváření dceřiných procesů aplikacemi Office</h2>
+                <p class="description">Stopka malwaru v makrech (GUID <code>d4f940ab...</code>). Zabrání Wordu nebo Excelu spustit PowerShell či příkazový řádek. (Pro testování použijte <code>AuditMode</code>).</p>
+                <pre><code>Add-MpPreference -AttackSurfaceReductionRules_Ids d4f940ab-401b-4efc-aadc-ad5f3c50688a -AttackSurfaceReductionRules_Actions Enabled</code></pre>
+            </article>
+
+            <!-- 17. ASR LSASS Credential Theft -->
+            <article class="card" data-category="defender">
+                <div class="card-header">
+                    <span class="tag tag-defender">Defender &amp; ASR</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>ASR: Zákaz krádeže přihlašovacích údajů z paměti LSASS</h2>
+                <p class="description">Druhá linie obrany pro LSASS (GUID <code>92e4a711...</code>). Zablokuje jakémukoliv procesu pokus o otevření rukojeti (handle) k paměti LSASS i při obejití PPL.</p>
+                <pre><code>Add-MpPreference -AttackSurfaceReductionRules_Ids 92e4a711-33b0-4c89-b83d-6b81564504b4 -AttackSurfaceReductionRules_Actions Enabled</code></pre>
+            </article>
+
+            <!-- 18. ASR Email Scripts -->
+            <article class="card" data-category="defender">
+                <div class="card-header">
+                    <span class="tag tag-defender">Defender &amp; ASR</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>ASR: Blokace spouštění skriptů z e-mailů (Phishing)</h2>
+                <p class="description">Eliminuje spouštění škodlivých skriptů (<code>.js</code>, <code>.vbs</code>) přímo z e-mailových klientů a webmailu (GUID <code>be9ba2d9...</code>).</p>
+                <pre><code>Add-MpPreference -AttackSurfaceReductionRules_Ids be9ba2d9-53ea-4cdc-84e5-9b1eeee46550 -AttackSurfaceReductionRules_Actions Enabled</code></pre>
+            </article>
+
+            <!-- 19. Disable USB Mass Storage -->
+            <article class="card" data-category="endpoints">
+                <div class="card-header">
+                    <span class="tag tag-endpoints">USB, Audit &amp; BitLocker</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Totální zablokování vyměnitelných USB úložišť (USBSTOR)</h2>
+                <p class="description">Deaktivuje ovladač USB Mass Storage v registru (hodnota <code>Start = 4</code>), čímž zabrání připojení neautorizovaných flash disků a útokům typu Baiting.</p>
+                <pre><code>Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\USBSTOR" -Name "Start" -Value 4 -Force</code></pre>
+            </article>
+
+            <!-- 20. Audit Policy & Command Line -->
+            <article class="card" data-category="endpoints">
+                <div class="card-header">
+                    <span class="tag tag-endpoints">USB, Audit &amp; BitLocker</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Zapnutí auditu přihlášení (4625) a tvorby procesů (4688)</h2>
+                <p class="description">Příprava pro SIEM a forenzní analýzu. Zaznamenává úspěšná i neúspěšná přihlášení a tvorbu nových procesů včetně celých parametrů příkazové řádky.</p>
+                <pre><code>auditpol /set /subcategory:"Logon" /success:enable /failure:enable
+auditpol /set /subcategory:"Process Creation" /success:enable
+Set-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit" -Name "ProcessCreationIncludeCmdLine_Enabled" -Value 1 -Type DWord -Force</code></pre>
+            </article>
+
+            <!-- 21. BitLocker Status -->
+            <article class="card" data-category="endpoints">
+                <div class="card-header">
+                    <span class="tag tag-endpoints">USB, Audit &amp; BitLocker</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Kopírovat</button>
+                </div>
+                <h2>Kontrola stavu šifrování disku (BitLocker + TPM 2.0)</h2>
+                <p class="description">Ověří šifrování Data at Rest. Při fyzické krádeži notebooku chrání důvěrnost dat (Confidentiality) uložením klíče v čipu TPM 2.0.</p>
+                <pre><code>Get-BitLockerVolume | Select-Object MountPoint, VolumeStatus, EncryptionMethod, KeyProtector</code></pre>
+            </article>
+        </div>
+
+        <div id="emptyState" class="empty-state hidden">
+            <p>Nebyly nalezeny žádné odpovídající příkazy pro zadaný filtr nebo hledaný výraz.</p>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>Studijní přehled Kybernetická bezpečnost – Hardening Windows &amp; PowerShell</p>
+        </div>
+    </footer>
+
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const cards = document.querySelectorAll('.card');
+        const resultsCount = document.getElementById('resultsCount');
+        const emptyState = document.getElementById('emptyState');
+
+        let currentCategory = 'all';
+
+        function filterCards() {
+            const query = searchInput.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const category = card.getAttribute('data-category');
+                const text = card.innerText.toLowerCase();
+
+                const matchesCategory = currentCategory === 'all' || category === currentCategory;
+                const matchesSearch = text.includes(query);
+
+                if (matchesCategory && matchesSearch) {
+                    card.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            resultsCount.textContent = `Zobrazeno ${visibleCount} z ${cards.length} konfigurací`;
+            if (visibleCount === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+        }
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCategory = btn.getAttribute('data-category');
+                filterCards();
+            });
+        });
+
+        searchInput.addEventListener('input', filterCards);
+
+        function copyCode(button) {
+            const card = button.closest('.card');
+            const codeText = card.querySelector('pre code').innerText;
+
+            navigator.clipboard.writeText(codeText).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Zkopírováno!';
+                button.classList.add('copied');
+
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 1800);
+            });
+        }
+    </script>
+</body>
+</html>
